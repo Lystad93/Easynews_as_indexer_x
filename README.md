@@ -49,7 +49,7 @@ Probably some other things are from either virens aiostream easynews builtin add
 
 **Packaging / deployment**
 - Image published to `ghcr.io/lystad93/easynews_as_indexer_x:latest` (`linux/amd64` + `linux/arm64`).
-- `docker-compose.yaml` is profile-gated (`easynews-indexer` / `all`), uses `env_file: .env`, `restart: unless-stopped`, and `expose` (built to sit behind a reverse proxy), with commented-out **Nordic** and **anime** tuned instances you can run alongside the default.
+- `compose.yaml` is profile-gated (`easynews-indexer` / `all`), uses `env_file: .env`, `restart: unless-stopped`, and `expose` (built to sit behind a reverse proxy), with commented-out **Nordic** and **anime** tuned instances you can run alongside the default.
 - Gunicorn runs `--workers 1 --threads 4 --timeout 90` so the background refresh and hedging work within a single process.
 - CI action versions pinned (Node 24-compatible).
 
@@ -72,7 +72,7 @@ Probably some other things are from either virens aiostream easynews builtin add
    docker compose --profile easynews-indexer up -d
    ```
 
-The shipped `docker-compose.yaml` uses `expose: ["8081"]` (not published to the host) because it's designed to sit behind a reverse proxy. If you're running it standalone, either add a `ports: ["8081:8081"]` mapping or use the `docker run` form below.
+The shipped `compose.yaml` uses `expose: ["8081"]` (not published to the host) because it's designed to sit behind a reverse proxy. If you're running it standalone, either add a `ports: ["8081:8081"]` mapping or use the `docker run` form below.
 
 To apply changes to `.env` afterwards, just re-run the `up -d` — no rebuild needed:
 
