@@ -1,0 +1,50 @@
+services:
+  easynews_as_indexer:
+    image: ghcr.io/sanket9225/easynews_as_indexer:latest
+    container_name: easynews_as_indexer
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    # Credentials and any tuning live in .env — see .env.example.
+    env_file:
+      - .env
+
+### Optional extra instances.
+###
+### Every knob is read at startup, so an instance is pinned to one search
+### profile. Running a second container is how you get a differently tuned
+### search without disturbing the default one; point the relevant client at
+### it by container name, e.g. http://easynews_as_indexer_subs:8081.
+###
+### Both inherit credentials and NEWZNAB_APIKEY from the same .env.
+
+### Tuned for releases carrying a specific subtitle language. Set
+### EASYNEWS_REQUIRE_SUBS to the language you want (here: Norwegian), and
+### EASYNEWS_EXTRA_TERMS to a word those releases tend to carry.
+  # easynews_as_indexer_subs:
+  #   image: ghcr.io/sanket9225/easynews_as_indexer:latest
+  #   container_name: easynews_as_indexer_subs
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8082:8081"
+  #   env_file: [.env]
+  #   environment:
+  #     - EASYNEWS_REQUIRE_SUBS=nor
+  #     - EASYNEWS_EXTRA_TERMS=nordic
+  #     - EASYNEWS_ALLOW_PASSWORD=false
+
+### Tuned for anime, whose release naming defeats the title filters and whose
+### searches are slower, hence the wider timeouts.
+  # easynews_as_indexer_anime:
+  #   image: ghcr.io/sanket9225/easynews_as_indexer:latest
+  #   container_name: easynews_as_indexer_anime
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8083:8081"
+  #   env_file: [.env]
+  #   environment:
+  #     - IGNORE_SEASON_PACKS=false
+  #     - EASYNEWS_DISABLE_FILTERS=true
+  #     - SEARCH_ATTEMPT_TIMEOUT_SECONDS=8
+  #     - SEARCH_HEDGE_AFTER_SECONDS=4
+  #     - SEARCH_BUDGET_SECONDS=10
