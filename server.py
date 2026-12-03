@@ -1536,10 +1536,24 @@ def api():
             if year_int and str(year_int) not in base_query:
                 search_components.append(str(year_int))
         elif t == "tvsearch":
+            # Some clients (e.g. Ether) send q="Show S01E07" together with
+            # season=1&ep=7. Appending the marker again gives "Show S01E07
+            # S01E07", which the strict-phrase filter can never match, so every
+            # result is dropped. Only append when q doesn't already carry it.
             if season_int is not None and episode_int is not None:
-                search_components.append(f"S{season_int:02}E{episode_int:02}")
+                if not re.search(
+                    rf"(?<![a-z0-9])s0*{season_int}e0*{episode_int}(?![0-9])",
+                    base_query,
+                    re.IGNORECASE,
+                ):
+                    search_components.append(f"S{season_int:02}E{episode_int:02}")
             elif season_int is not None:
-                search_components.append(f"S{season_int:02}")
+                if not re.search(
+                    rf"(?<![a-z0-9])s0*{season_int}(?![0-9e])",
+                    base_query,
+                    re.IGNORECASE,
+                ):
+                    search_components.append(f"S{season_int:02}")
             if year_int and str(year_int) not in base_query:
                 search_components.append(str(year_int))
 
